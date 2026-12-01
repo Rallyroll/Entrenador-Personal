@@ -1,4 +1,5 @@
 import java.io.IOException;
+import java.util.Locale;
 
 public class CatalogoDeRutinas {
 
@@ -32,8 +33,20 @@ public class CatalogoDeRutinas {
 
     public Rutina[] buscarRutinaPorNombre(String texto) {
         // Busca rutinas cuyo nombre contenga el texto (sin distinguir mayúsculas) y devuelve todas las encontradas
+        int n = 0;
+        for(int i = 0; i < numRutinas; i++){
+            if (rutinas[i].getNombre().toLowerCase().contains(texto.toLowerCase())) n++;
+        }
+        Rutina[] resultado = new Rutina[n];
+        int j = 0;
+        for (int i = 0; i < numRutinas; i++) {
+            if (rutinas[i].getNombre().toLowerCase().contains(texto.toLowerCase())){
+                resultado[j] = rutinas[i];
+                j++;
+            }
+        }
 
-        return null; // @todo MODIFICAR PARA DEVOLVER LAS RUTINAS ENCONTRADAS
+        return resultado; // @todo MODIFICAR PARA DEVOLVER LAS RUTINAS ENCONTRADAS
     }
 
     public void guardarRutinasEnArchivo(String nombreArchivo) throws IOException {
@@ -55,6 +68,19 @@ public class CatalogoDeRutinas {
     }
 
     public void eliminarRutina(Rutina seleccionada) {
+        int pos = -1;
+        for (int i = 0; i < numRutinas; i++) {
+            if (rutinas[i] == seleccionada){
+                pos = i;
+            }
+        }
+        if (pos != -1){
+            for (int i = pos+1; i < numRutinas; i++) {
+                rutinas[i-1] = rutinas[i];
+            }
+            numRutinas--;
+            rutinas[numRutinas] = null;
+        }
         // Elimina una rutina del catálogo
     }
 }
