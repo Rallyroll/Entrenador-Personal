@@ -1,15 +1,19 @@
 import java.io.IOException;
 import java.util.Locale;
+import java.io.FileWriter;
+import java.nio.charset.StandardCharsets;
+import java.io.BufferedReader;
+import java.io.FileReader;
 
 public class CatalogoDeRutinas {
 
     // Atributos
-    public Rutina[] rutinas;
-    public int numRutinas;
+    private Rutina[] rutinas;
+    private int numRutinas;
 
-    public CatalogoDeRutinas(int maxRutinasEnCatalogo) {
+    public CatalogoDeRutinas(int maxRutinas) {
         // Inicialización del catálogo de rutinas
-        rutinas = new Rutina[maxRutinasEnCatalogo];
+        rutinas = new Rutina[maxRutinas];
         numRutinas = 0;
     }
 
@@ -51,10 +55,43 @@ public class CatalogoDeRutinas {
 
     public void guardarRutinasEnArchivo(String nombreArchivo) throws IOException {
         // Guarda las rutinas en un archivo de texto
+        try (FileWriter escritor = new FileWriter(nombreArchivo, StandardCharsets.UTF_8)) {
+            for (int i = 0; i < numRutinas; i++) {
+                escritor.write(rutinas[i].toRawString());
+            }
+
+        }
     }
 
     public void cargarRutinasDeArchivo(String nombreArchivo, int maxEjercicios, int maxEstiramientos) throws IOException {
         // Carga las rutinas desde un archivo de texto y las añade al catálogo
+
+        try (BufferedReader lector = new BufferedReader(new FileReader(nombreArchivo, StandardCharsets.UTF_8))) {
+            Rutina rutina = null;
+            String nombre = null;
+            boolean enEstiramientos = false;
+            String linea = lector.readLine();
+            while (linea != null && !catalogoCompleto()){
+                if (linea.isBlank());
+                else if (rutina == null) {
+                    nombre = linea;
+                    rutina = new Rutina(nombre, 5, 5);   //TODO Revisar maxEj y maxEs
+                    enEstiramientos = false;
+                } else if (linea.equals("ESTIRAMIENTOS")) {
+                    enEstiramientos = true;
+                } else if (linea.equals("=====")) {
+                    agregarRutina(rutina);
+                    rutina = null;
+                } else if (enEstiramientos) {
+                    rutina.agregarEstiramiento(linea);
+                } else {
+                    rutina.agregarEjercicio(linea);
+                }
+                linea = lector.readLine();
+            }
+        }
+        
+        
     }
 
     public boolean catalogoCompleto() {
