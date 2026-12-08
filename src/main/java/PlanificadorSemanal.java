@@ -2,11 +2,17 @@ import java.io.IOException;
 
 public class PlanificadorSemanal {
 
+    //Atributos
+    private Rutina[] dias = new Rutina[7];
+
     public PlanificadorSemanal() {
         // Inicialización del planificador semanal
     }
 
     public void agregarEntrenamiento(int dia, Rutina rutina) {
+        if (dia >= 0 && dia < dias.length){
+            dias[dia] = rutina;
+        }
         // Planifica una rutina en un día de la semana (0 = lunes ... 6 = domingo)
     }
 
