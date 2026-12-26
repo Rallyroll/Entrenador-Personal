@@ -83,4 +83,33 @@ public class PlanificadorSemanal {
             }
         }
     }
+    public int diasDeEntrenamiento(){
+        int n = 0;
+        for (int i = 0; i < dias.length; i++){
+            if(dias[i] != null) n++;
+        }
+        return n;
+    }
+    public boolean intercambiarDias(int dia1, int dia2){
+        boolean intercambiado = false;
+        if (dia1 >= 0 && dia1 < dias.length && dia2 >= 0 && dia2 < dias.length){
+            Rutina resguardo = dias[dia1];
+            dias[dia1] = dias[dia2];
+            dias[dia2] = resguardo;
+            intercambiado = true;
+        }
+        return intercambiado;
+    }
+    public int diaMasCargado(){
+        int max = -1, diaCargado = -1;
+        for(int i = 0; i < dias.length; i++){
+            if(dias[i] != null){
+                if(dias[i].getEjercicios().length > max){
+                    diaCargado = i;
+                    max = dias[i].getEjercicios().length;
+                }
+            }
+        }
+        return diaCargado;
+    }
 }
