@@ -79,26 +79,46 @@ public class InterfazUsuario {
         if (!catalogo.catalogoCompleto()) {
             Rutina rutina;
             String nombre = Utilidades.leerCadena(scanner, "Nombre de la rutina: ");
-            rutina = new Rutina(nombre, maxEjercicios, maxEstiramientos);
-            System.out.println("Introduce los ejercicios (una línea por ejercicio, escribe 'fin' para terminar):");
-            String linea = scanner.nextLine();
-            while (!linea.equalsIgnoreCase("fin" ) && rutina.numEjercicios() < maxEjercicios) {
-                rutina.agregarEjercicio(linea);
+            if(existeRutinaIgual(nombre)){
+                System.out.println("Ya existe una rutina con ese nombre.");
+            } else {
+                rutina = new Rutina(nombre, maxEjercicios, maxEstiramientos);
+                System.out.println("Introduce los ejercicios (una línea por ejercicio, escribe 'fin' para terminar):");
+                String linea = scanner.nextLine();
+                while (!linea.equalsIgnoreCase("fin" ) && rutina.numEjercicios() < maxEjercicios) {
+                    rutina.agregarEjercicio(linea);
+                    linea = scanner.nextLine();
+                }
+                if (rutina.numEjercicios() >= maxEjercicios) System.out.println("No se pueden añadir más ejercicios.");
+                System.out.println("Introduce los estiramientos (una línea por estiramiento, escribe 'fin' para terminar):");
                 linea = scanner.nextLine();
+                while (!linea.equalsIgnoreCase("fin") && rutina.numEstiramientos() < maxEstiramientos) {
+                    rutina.agregarEstiramiento(linea);
+                    linea = scanner.nextLine();
+                }
+                if (rutina.numEstiramientos() >= maxEstiramientos) {
+                    System.out.println("No se pueden añadir más estiramientos.");
+                }
+                catalogo.agregarRutina(rutina);
+                System.out.println("¡Rutina agregada exitosamente!");
             }
-            if (rutina.numEjercicios() >= maxEjercicios) System.out.println("No se pueden añadir más ejercicios.");
-            System.out.println("Introduce los estiramientos (una línea por estiramiento, escribe 'fin' para terminar):");
-            linea = scanner.nextLine();
-            while (!linea.equalsIgnoreCase("fin") && rutina.numEstiramientos() < maxEstiramientos) {
-                rutina.agregarEstiramiento(linea);
-                linea = scanner.nextLine();
-            }
-            if (rutina.numEstiramientos() >= maxEstiramientos) System.out.println("No se pueden añadir más estiramientos.");
-            catalogo.agregarRutina(rutina);
-            System.out.println("¡Rutina agregada exitosamente!");
-        } else {
+        }
+        else {
             System.out.println("No se pudo añadir la rutina.");
         }
+    }
+    private boolean existeRutinaIgual(String nombre){
+        boolean coincidencia = false;
+        nombre = nombre.toLowerCase();
+        Rutina[] iguales = catalogo.buscarRutinaPorNombre(nombre);
+        if (iguales.length != 0){
+            int i = 0;
+            while (!coincidencia && i < iguales.length){
+                if (iguales[i].getNombre().toLowerCase().equals(nombre)) coincidencia = true;
+                i++;
+            }
+        }
+        return coincidencia;
     }
 
     private void consultarRutina(Scanner scanner) {
@@ -132,7 +152,7 @@ public class InterfazUsuario {
         // Pantalla de edición de rutina
         int opcion = 0;
         System.out.println(seleccionada);
-        opcion = Utilidades.leerNumero(scanner, "1. Añadir ejercicio\n2. Añadir estiramiento\n3. Eliminar rutina\n4. Volver\n", 1, 4);
+        opcion = Utilidades.leerNumero(scanner, "1. Añadir ejercicio\n2. Añadir estiramiento\n3. Eliminar rutina\n4. Volver\n5. Duplicar rutina\n", 1, 5);
         switch (opcion) {
             case 1:
                 seleccionada.agregarEjercicio(Utilidades.leerCadena(scanner, "Introduce el ejercicio a añadir: "));
@@ -144,8 +164,34 @@ public class InterfazUsuario {
                 catalogo.eliminarRutina(seleccionada);
                 System.out.println("Rutina eliminada.");
                 break;
+            case 5:
+                duplicarRutina(scanner, seleccionada);
+                break;
             default:
                 break;
+        }
+    }
+    private void duplicarRutina(Scanner scanner, Rutina original){
+        String nombre = Utilidades.leerCadena(scanner, "Introduce el nombre de la copia: ");
+        if(!existeRutinaIgual(nombre)){
+            Rutina copia = new Rutina(nombre, original.getMaxEjercicios(), original.getMaxEstiramientos());
+            String[] ejercicios = original.getEjercicios();
+            for (int i = 0; i < ejercicios.length; i++){
+                copia.agregarEjercicio(ejercicios[i]);
+            }
+            String[] estiramientos = original.getEstiramientos();
+            for (int i = 0; i < estiramientos.length; i++){
+                copia.agregarEstiramiento(estiramientos[i]);
+            }
+
+            if(!catalogo.agregarRutina(copia)){
+                System.out.println("No se pudo duplicar la rutina.");
+            } else {
+                System.out.println("Rutina duplicada.");
+            }
+
+        } else {
+            System.out.println("Ya existe una rutina con ese nombre.");
         }
     }
 
